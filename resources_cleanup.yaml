@@ -1,0 +1,21 @@
+---
+- name: "Resource Action: {{ rule.name }}"
+  block:
+    - name: "Restart service: {{ rule.target_object }}"
+      win_service:
+        name: "{{ rule.target_object }}"
+        state: restarted
+      when: rule.action == 'restart_service'
+
+    - name: "Flush system cache (Windows simulation)"
+      win_shell: "ipconfig /flushdns"
+      when: rule.action == 'flush_cache'
+
+    - name: "Clear logs: {{ rule.target_object }}"
+      win_shell: "Clear-EventLog -LogName {{ rule.target_object }}"
+      when: rule.action == 'clear_logs'
+
+    - name: "Post notification"
+      debug:
+        msg: "ALERT: {{ rule.name }} triggered. Condition: {{ rule.condition }}"
+      when: rule.action == 'notify'
